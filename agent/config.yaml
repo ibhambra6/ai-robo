@@ -1,0 +1,7 @@
+
+robot:
+  name: panda
+  urdf: franka_panda/panda.urdf
+  eef_link_index: 11
+  finger_joint_indices: [9, 10]
+  home_q: [0, -0.5, 0, -2.2, 0, 1.8, 0.9]

@@ -1,0 +1,73 @@
+
+services:
+  neo4j:
+    image: neo4j:5
+    container_name: neo4j
+    restart: unless-stopped
+    ports:
+      - "7474:7474"
+      - "7687:7687"
+    environment:
+      - NEO4J_AUTH=neo4j/o_Lur4pr2NW5oD1Y2KlTKNOMMMSwKT4neYHFoXN8Pao
+    volumes:
+      - neo4j_data:/data
+
+  sim:
+    build:
+      context: .
+      dockerfile: ./sim/docker/Dockerfile
+    container_name: sim
+    environment:
+      - SIM_PORT=8001
+      - HEADLESS=false
+      - GRAPH_SYNC_URL=http://graph:8011/sync
+      - DISPLAY=${DISPLAY:-host.docker.internal:0}
+      - QT_X11_NO_MITSHM=1
+    ports:
+      - "8001:8001"
+    volumes:
+      - ./sim:/app/sim
+      - ./agent/config.yaml:/app/agent_config.yaml:ro
+      - /tmp/.X11-unix:/tmp/.X11-unix:rw
+    depends_on:
+      - neo4j
+      - graph
+
+  graph:
+    image: python:3.11-slim
+    container_name: graph
+    working_dir: /app
+    volumes:
+      - ./graph/requirements.txt:/app/requirements.txt:ro
+      - ./graph:/app/graph
+    command: bash -lc "pip install -r requirements.txt && uvicorn graph.sync_server:app --host 0.0.0.0 --port 8011"
+    environment:
+      - NEO4J_URI=bolt://neo4j:7687
+      - NEO4J_USER=neo4j
+      - NEO4J_PASS=o_Lur4pr2NW5oD1Y2KlTKNOMMMSwKT4neYHFoXN8Pao
+      - SIM_URL=http://sim:8001
+    ports:
+      - "8011:8011"
+    depends_on:
+      - neo4j
+
+  agent:
+    build:
+      context: .
+      dockerfile: ./agent/docker/Dockerfile
+    container_name: agent
+    environment:
+      - NEO4J_URI=bolt://neo4j:7687
+      - NEO4J_USER=neo4j
+      - NEO4J_PASS=o_Lur4pr2NW5oD1Y2KlTKNOMMMSwKT4neYHFoXN8Pao
+      - SIM_URL=http://sim:8001
+    ports:
+      - "8010:8010"
+    volumes:
+      - ./agent:/app/agent
+    depends_on:
+      - neo4j
+      - sim
+
+volumes:
+  neo4j_data:
