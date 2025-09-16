@@ -1,6 +1,6 @@
 # Voice → Robotic Arm (PyBullet)
 
-Interact with a voice assistant, verify the request against a live scene graph, and watch a Franka Panda arm pick blocks inside PyBullet. The repository glues together speech (Vapi), a Strands reasoning agent, Neo4j world state, and a FastAPI simulator so you can demo speech-to-action robotics from any laptop.
+Interact with a voice assistant, verify the request against a live scene graph, and watch a Franka Panda arm pick blocks inside PyBullet. The repository glues together speech (Vapi), a Strands reasoning agent, Neo4j world state, and a FastAPI simulator so you can demo speech-to-action robotics from any laptop. **Voice capture is not wired up yet—use the curl examples below (or the Vapi webhook tester) to issue pick commands.**
 
 ## Project Overview
 - **Intent flow:** User speech → Vapi Assistant → Strands Agent webhook → Neo4j validation → PyBullet pick.
