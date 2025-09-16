@@ -36,12 +36,15 @@ curl localhost:8001/healthz   # sim
 curl localhost:8010/healthz   # agent
 curl localhost:8011/healthz   # graph sync
 
-# 3. Seed blocks
+# 3. Start PyBullet GUI (in another terminal)
+python sim/sim_server.py
+
+# 4. Seed blocks
 curl -X POST localhost:8001/spawn -H 'content-type: application/json' -d '{"color":"red"}'
 curl -X POST localhost:8001/spawn -H 'content-type: application/json' -d '{"color":"green","xyz":[0.55,0.10,0.02]}'
 curl -X POST localhost:8001/spawn -H 'content-type: application/json' -d '{"color":"blue","xyz":[0.55,-0.10,0.02]}'
 
-# 4. Trigger the policy without voice
+# 5. Trigger the policy without voice
 curl -X POST localhost:8010/robot_action -H 'content-type: application/json' -d '{"transcript":"pick up the red block"}'
 ```
 
